@@ -9,6 +9,7 @@ headingFont = "Bahnschrift, 'DIN Alternate', 'Nirmala UI', sans-serif"
 
 [client]
 toolbarMode = "minimal"
+showErrorDetails = "none" # a visitor never sees a stack trace; the server log has it
 
 [server]
 enableStaticServing = true # the textures in static/

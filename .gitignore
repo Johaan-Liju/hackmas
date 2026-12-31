@@ -3,3 +3,5 @@ __pycache__/
 *.zip
 .streamlit/secrets.toml
 judge-questions.md
+runs/
+*.pt

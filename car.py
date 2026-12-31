@@ -36,7 +36,7 @@ NAMES = [
     (r"dic?k(?:e)?y|boot|tail\s*gate|trunk", "boot"), (r"tyres?|tires?|wheel|rim|alloy", "tyre"),
     (r"side\s*step|foot\s*board|running\s*board", "step"), (r"quarter", "quarter"), (r"fender", "fender"),
     (r"bumper", "bumper"), (r"bonnet|hood", "bonnet"), (r"grill|grille", "grille"), (r"doors?", "door"),
-    (r"wind\s*(?:shield|screen)|(?:front|rear|back)\s+glass", "windshield"), (r"roof", "roof"),
+    (r"wind\s*(?:shield|screen)|(?:front|rear|back)\s+glass", "windshield"), (r"roof", "roof"), (r"^lights?$", "headlamp"),
 ]
 
 
@@ -93,7 +93,8 @@ def _part(region, material, path, share):
             f'<g {lit}><path d="{path}" fill="url(#blue)"/><path d="{path}" fill="url(#amber)" clip-path="url(#c-{region})"/></g></g>')
 
 
-def draw(results):
+def _cost_shares(results):
+    """The insurer's share of each damaged place, and whether the car is turned so that the damaged end faces into the page."""
     paid = {}
     for line in results:
         for region in regions(line.part):
@@ -104,7 +105,24 @@ def draw(results):
     def cost_at(end):
         return sum(paid[r][1] for r in share if r.startswith(end))
 
-    turned = cost_at(("rear", "tail", "quarter", "boot")) > cost_at(("front", "head", "fender", "bonnet", "wind", "grille"))
+    return share, cost_at(("rear", "tail", "quarter", "boot")) > cost_at(("front", "head", "fender", "bonnet", "wind", "grille"))
+
+
+def _defs():
+    """The textures, and the lighting that makes the shapes look pressed from metal."""
+    return f'''<defs>
+{"".join(map(_texture, ("panel", "blue", "amber", "glass", "rubber")))}
+<filter id="pressed" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.600" result="h"/>
+<feDiffuseLighting in="h" surfaceScale="3.200" diffuseConstant="1.180" lighting-color="#fff" result="l"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting>
+<feBlend in="SourceGraphic" in2="l" mode="multiply" result="b"/><feComposite in="b" in2="SourceAlpha" operator="in"/></filter>
+<filter id="body" x="-8%" y="-12%" width="116%" height="130%"><feGaussianBlur in="SourceAlpha" stdDeviation="15" result="h"/>
+<feDiffuseLighting in="h" surfaceScale="17" diffuseConstant="1.120" lighting-color="#fff" result="l"><feDistantLight azimuth="225" elevation="64"/></feDiffuseLighting>
+<feBlend in="SourceGraphic" in2="l" mode="multiply" result="b"/><feComposite in="b" in2="SourceAlpha" operator="in" result="c"/>
+<feDropShadow in="c" dx="7" dy="13" stdDeviation="10" flood-color="#0b1730" flood-opacity=".5"/></filter></defs>'''
+
+
+def draw(results):
+    share, turned = _cost_shares(results)
     parts = []
     for side, mirrored in (("rh", False), ("lh", True)):
         parts += [_part(f"{name}_{side}", material, _place(path, turned, mirrored), share.get(f"{name}_{side}"))
@@ -114,15 +132,7 @@ def draw(results):
     # no crease lines over a painted bonnet
     creases = "" if "bonnet" in share else _place("M64 122C108 110 150 104 190 106M64 178C108 190 150 196 190 194", turned)
     wipers = _place("M203 118C214 132 218 148 216 168M205 172C216 184 222 196 224 208", turned)
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -14 664 344" width="1328" height="688"><defs>
-{"".join(map(_texture, ("panel", "blue", "amber", "glass", "rubber")))}
-<filter id="pressed" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.600" result="h"/>
-<feDiffuseLighting in="h" surfaceScale="3.200" diffuseConstant="1.180" lighting-color="#fff" result="l"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting>
-<feBlend in="SourceGraphic" in2="l" mode="multiply" result="b"/><feComposite in="b" in2="SourceAlpha" operator="in"/></filter>
-<filter id="body" x="-8%" y="-12%" width="116%" height="130%"><feGaussianBlur in="SourceAlpha" stdDeviation="15" result="h"/>
-<feDiffuseLighting in="h" surfaceScale="17" diffuseConstant="1.120" lighting-color="#fff" result="l"><feDistantLight azimuth="225" elevation="64"/></feDiffuseLighting>
-<feBlend in="SourceGraphic" in2="l" mode="multiply" result="b"/><feComposite in="b" in2="SourceAlpha" operator="in" result="c"/>
-<feDropShadow in="c" dx="7" dy="13" stdDeviation="10" flood-color="#0b1730" flood-opacity=".5"/></filter></defs>
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -14 664 344" width="1328" height="688">{_defs()}
 <g filter="url(#body)"><path d="{_place(BODY, turned)}" fill="url(#rubber)"/>{"".join(parts)}
 <path d="{creases}" fill="none" stroke="#12305e" stroke-opacity=".22" stroke-width="1.200"/>
 <path d="{wipers}" fill="none" stroke="#0b1424" stroke-width="2.200" stroke-linecap="round"/></g></svg>'''

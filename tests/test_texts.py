@@ -1,12 +1,20 @@
+import re
 import string
 import unittest
 from decimal import Decimal
+from pathlib import Path
 
 from calculator import Line, assess, claim_or_pay, load_rules
+from errors import InputError
 from estimate import Flag, materials
-from texts import MATERIALS, TEXTS, esc, explain_flag, explain_line, rupees, verdict
+from photo import PARTS
+from strings import MATERIALS, PART_NAMES, TEXTS, WORDS
+from texts import explain_flag, explain_line, problem, rupees, verdict
 
 RULES = load_rules()
+# every (English, Malayalam) pair in strings.py, by name
+PAIRS = {**TEXTS, **{f"material {k}": v for k, v in MATERIALS.items()}, **{f"part {k}": v for k, v in PART_NAMES.items()},
+         **{f"word {word[0]} {i}": pair for word, meaning in WORDS for i, pair in enumerate((word, meaning))}}
 
 
 def steps(line, lang="en", zero_dep=False, rules=RULES):
@@ -27,16 +35,37 @@ class Rupees(unittest.TestCase):
 class Languages(unittest.TestCase):
     def test_both_languages_use_the_same_values(self):
         fields = lambda text: sorted({f for _, f, _, _ in string.Formatter().parse(text) if f})
-        for key, (en, ml) in TEXTS.items():
+        for key, (en, ml) in PAIRS.items():
             with self.subTest(key):
                 self.assertTrue(en and ml)
                 self.assertEqual(fields(en), fields(ml))
 
-    def test_every_material_has_a_name(self):
+    def test_english_is_not_left_in_the_malayalam(self):
+        same = {key for key, (en, ml) in PAIRS.items() if en == ml}
+        self.assertEqual(same - {"rate", "verdict_line", "upload_for"}, set())
+
+    def test_every_material_and_part_has_a_name(self):
         self.assertEqual(set(MATERIALS), set(materials(RULES)))
+        self.assertEqual(set(PART_NAMES), set(PARTS))
+
+    def test_every_error_key_in_the_code_exists(self):
+        code = "".join(f.read_text(encoding="utf-8") for f in Path(__file__).parent.parent.glob("*.py") if f.name != "strings.py")
+        used = set(re.findall(r'"(err_\w+)"', code))
+        self.assertGreater(len(used), 10)
+        self.assertEqual(used - set(TEXTS), set())
 
     def test_never_accuses_anyone(self):
         self.assertNotIn("fraud", str(TEXTS).lower())
+
+
+class Problem(unittest.TestCase):
+    def test_a_problem_inside_another_is_in_the_same_language(self):
+        error = InputError("err_csv_row", row=3, problem=InputError("err_amount", text="abc"))
+        self.assertEqual(problem(error, "en"), str(error))
+        self.assertIn("'abc' is not a valid amount", str(error))
+        said = problem(error, "ml")
+        self.assertTrue(said.startswith("വരി 3: 'abc'"))
+        self.assertNotIn("valid", said)
 
 
 class ExplainLine(unittest.TestCase):
@@ -84,12 +113,13 @@ class Verdict(unittest.TestCase):
 
 
 class ExplainFlag(unittest.TestCase):
-    def test_part_names_cannot_add_links_or_images(self):
-        self.assertEqual(esc("![x](http://a) ബമ്പർ"), r"\!\[x\]\(http\:\/\/a\) ബമ്പർ")
-
     def test_every_kind_asks_the_garage(self):
         for kind in ("duplicate", "consumable", "not_accident", "odd_paint"):
             self.assertIn("ask your garage", explain_flag(Flag(kind, ("A", "B")), "en").lower())
+
+    def test_photo_parts_are_named_in_the_page_language_and_bill_names_stay(self):
+        self.assertTrue(explain_flag(Flag("not_billed", ("Door", "Light")), "ml").startswith("ഡോർ, ലൈറ്റ്:"))
+        self.assertTrue(explain_flag(Flag("not_marked", ("Door",)), "ml").startswith("Door:"))
 
 
 if __name__ == "__main__":

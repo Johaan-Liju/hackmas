@@ -1,12 +1,19 @@
+import os
+import subprocess
+import sys
+import tomllib
 import unittest
 from decimal import Decimal
+from pathlib import Path
 
 from calculator import Line, assess, claim_or_pay, default_deductible, load_rules, metal_rate
+from errors import InputError
 
 RULES = load_rules()
 BUMPER = Line("Front bumper", "plastic", 8000, 1000, 4000)
 BONNET = Line("Bonnet", "metal", 12000, 1500, 6000)
 GLASS = Line("Windshield", "glass", 7000, 800, 0)
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def claim(*lines, age=30, zero_dep=False, deductible=1000, rules=RULES):
@@ -79,12 +86,43 @@ class WholeClaim(unittest.TestCase):
         self.assertEqual((claim().total, claim().insurer_pays, claim().you_pay), (0, 0, 0))
 
 
+class Rules(unittest.TestCase):
+    def test_the_file_is_read_once(self):
+        self.assertIs(load_rules(), load_rules())
+
+    def test_editing_a_rate_in_the_file_changes_the_amounts(self):
+        text = (ROOT / "rules.toml").read_text(encoding="utf-8")
+        edited = tomllib.loads(text.replace("plastic = 50", "plastic = 40"))
+        before, after = claim(BUMPER), claim(BUMPER, rules=edited)
+        self.assertEqual((before.insurer_pays, before.you_pay), (7500, 5500))
+        self.assertEqual((after.insurer_pays, after.you_pay), (8300, 4700))
+
+
+class NoAI(unittest.TestCase):
+    def test_money_runs_without_ai_network_or_api_key(self):
+        code = """
+import sys
+from calculator import Line, assess, claim_or_pay, load_rules
+rules = load_rules()
+claim = assess([Line("Bumper", "plastic", 8000, 1000, 4000)], 30, False, 1000, rules)
+claim_or_pay(claim.insurer_pays, 20, 10000, False, rules)
+banned = ["onnxruntime", "photo", "requests", "urllib.request", "socket", "http.client"]
+print([m for m in banned if m in sys.modules])
+"""
+        env = {k: v for k, v in os.environ.items() if "KEY" not in k.upper() and "TOKEN" not in k.upper()}
+        # -S: a startup hook on some machines (pip's certificate patch) loads socket and urllib before any of our code
+        run = subprocess.run([sys.executable, "-S", "-c", code], cwd=ROOT, env=env, capture_output=True, text=True)
+        self.assertEqual((run.returncode, run.stdout.strip()), (0, "[]"), run.stderr)
+
+
 class BadInput(unittest.TestCase):
-    def test_rejected_with_the_part_name(self):
-        for bad in (Line("Door", "wood", 100, 0, 0), Line("Door", "", 100, 0, 0), Line("Door", "metal", -1, 0, 0),
-                    Line("Door", "metal", float("nan"), 0, 0), Line("Door", "metal", 0, 0, 100, paint_material=101)):
-            with self.subTest(bad), self.assertRaisesRegex(ValueError, "Door"):
-                claim(bad)
+    def test_each_problem_has_its_key_and_the_part_name(self):
+        for key, line in (("err_no_material", Line("Door", "wood", 100, 0, 0)), ("err_no_material", Line("Door", "", 100, 0, 0)),
+                          ("err_negative", Line("Door", "metal", -1, 0, 0)), ("err_negative", Line("Door", "metal", float("nan"), 0, 0)),
+                          ("err_paint_split", Line("Door", "metal", 0, 0, 100, paint_material=101))):
+            with self.subTest(line), self.assertRaisesRegex(InputError, "Door") as raised:
+                claim(line)
+            self.assertEqual(raised.exception.key, key)
 
 
 class ClaimOrPay(unittest.TestCase):
@@ -109,7 +147,7 @@ class ClaimOrPay(unittest.TestCase):
         self.assertEqual((self.choose(20).gain, self.choose(50).gain), (2000, -2500))
 
     def test_unknown_slab_rejected(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(InputError, "0, 20, 25, 35, 45, 50"):
             self.choose(30)
 
 

@@ -2,9 +2,13 @@
 import tomllib
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
+from functools import cache
 from pathlib import Path
 
+from errors import InputError
 
+
+@cache
 def load_rules(path=Path(__file__).with_name("rules.toml")):
     return tomllib.loads(Path(path).read_text(encoding="utf-8"))
 
@@ -88,10 +92,10 @@ def default_deductible(engine_cc, rules):
 def _assess_line(line, age_months, zero_dep, rules):
     amounts = [line.part_cost, line.labour, line.paint, line.paint_material or 0]
     if not all(Decimal(str(a)).is_finite() and a >= 0 for a in amounts):
-        raise ValueError(f"{line.part}: amounts must be zero or more")
+        raise InputError("err_negative", part=line.part)
     part_cost, labour, paint, split = map(money, amounts)
     if split > paint:
-        raise ValueError(f"{line.part}: paint material cannot be more than the paint charge")
+        raise InputError("err_paint_split", part=line.part)
 
     if line.material == "metal":
         rate = metal_rate(age_months, rules)
@@ -100,7 +104,7 @@ def _assess_line(line, age_months, zero_dep, rules):
     elif not line.material and not part_cost:
         rate = 0  # labour or paint only
     else:
-        raise ValueError(f"{line.part}: choose a material from the list")
+        raise InputError("err_no_material", part=line.part)
 
     is_split = line.paint_material is not None
     paint_material = split if is_split else percent(rules["paint"]["material_share"], paint)
@@ -146,7 +150,7 @@ def claim_or_pay(payout, ncb, od_premium, ncb_protected, rules):
     """Assumes a constant own-damage premium (before NCB) and no other claims."""
     slabs = rules["ncb"]["slabs"]
     if ncb not in slabs:
-        raise ValueError(f"NCB must be one of {slabs}")
+        raise InputError("err_ncb", names=", ".join(map(str, slabs)))
     now, top = slabs.index(ncb), len(slabs) - 1
     after_claim = now if ncb_protected else 0
     years = []

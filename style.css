@@ -1,122 +1,229 @@
 /* Three colours: concrete and paper (neutral), deep blue #12305E, and amber #F59A0A, which only marks what you pay. */
 :root {
-  --ink: #12305e; --quiet: rgb(18 48 94 / .78); --line: rgb(18 48 94 / .2);
+  /* --edge is the border of anything you can use: 3:1 on the darkest concrete. --line only separates. */
+  --ink: #12305e; --quiet: rgb(18 48 94 / .88); --edge: rgb(18 48 94 / .72); --line: rgb(18 48 94 / .2); --wrong: #8a1c12;
   --figures: Bahnschrift, "DIN Alternate", "Nirmala UI", sans-serif;
   --gutter: max(24px, calc((100% - 1240px) / 2));
 }
 /* Streamlit pins its header. Everything here scrolls with the page. */
 [data-testid="stHeader"] { display: none }
 [data-testid="stMainBlockContainer"] { padding: 0 0 64px; max-width: none; flex: none; min-height: 100%; background: #cfceca url(app/static/concrete.jpg) 0 0 / 640px }
-[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] { gap: 0 }
-.st-key-top, .st-key-hero, .st-key-work, .st-key-choice { padding-inline: var(--gutter) }
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"], .st-key-main { gap: 0 }
+.st-key-top, .st-key-hero, .st-key-work, .st-key-choice, .st-key-footer { padding-inline: var(--gutter) }
+/* Text on the page cannot be selected. What you type still can. */
+body, body * { -webkit-user-select: none; user-select: none }
+body :is(input, textarea) { -webkit-user-select: text; user-select: text }
 h2, h3 { font-family: var(--figures); font-weight: 600; color: var(--ink); padding: 0; margin: 0; letter-spacing: 0 }
-h2 { font-size: 28px; line-height: 32px }
-h3 { font-size: 18px; line-height: 24px; margin: 24px 0 8px }
-.stApp [data-testid="stCaptionContainer"], .stApp [data-testid="stCaptionContainer"] * { color: var(--quiet); opacity: 1 }
+h2 { font-size: 28px; line-height: 32px; margin-bottom: 8px }
+h3 { font-size: 18px; line-height: 24px }
+.cc-vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.cc-note { margin: 0; font-size: 14px; line-height: 22px; color: var(--quiet) }
+.cc-note a, .cc-why small a { display: inline-block; min-height: 24px }
+.stApp a, .cc-note a { color: inherit; text-decoration: underline; text-underline-offset: 2px }
 
-.st-key-top { flex: none; height: 72px } /* flex: none, or Streamlit ignores the height */
+/* ---- the frame */
+.st-key-top { position: relative; z-index: 1; min-height: 72px; flex-wrap: wrap; padding-block: 8px; gap: 8px 16px }
 .cc-logo { font: 600 22px/1 var(--figures); margin: 0; white-space: nowrap }
+.cc-skip { position: absolute; left: -999em; top: 8px; z-index: 5; padding: 8px 16px; background: #f4f3ee; border-radius: 6px; font-weight: 600 }
+.cc-skip:focus { left: 8px }
+.st-key-steps { flex-wrap: wrap; gap: 4px 20px }
+.stApp .st-key-steps button { min-height: 36px; padding: 0 2px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--ink) }
+.stApp .st-key-steps button:hover { border-bottom-color: var(--edge) }
+.stApp .st-key-steps button[aria-current="step"] { border-bottom-color: var(--ink) }
+.stApp .st-key-steps button[aria-current="step"] p { font-weight: 700 }
+.st-key-footer { padding-top: 32px }
 
 /* ---- the huge car, running off the page */
 .st-key-hero { position: relative; overflow: clip; min-height: 640px }
 .st-key-hero_text { position: relative; z-index: 1; width: 520px; max-width: 100%; gap: 16px; padding-block: 24px 32px }
+.st-key-hero_text p { margin-bottom: 0 }
 .st-key-hero_car, .st-key-hero_car * { position: static }
-.st-key-hero_car .cc-car { position: absolute; left: calc(var(--gutter) + 548px); top: 50%; width: max(1440px, 74vw); max-width: none; transform: translateY(-50%) }
-.cc-verdict { font: 600 clamp(64px, 8.2vw, 120px)/.92 var(--figures); letter-spacing: -.03em; color: var(--ink); margin: 8px 0 12px; padding: 0 }
+.st-key-hero:has(.cc-car) { min-height: max(640px, 39vw) } /* no shorter than the drawing, which is .52 of its width */
+.st-key-hero_car .cc-car { position: absolute; left: calc(var(--gutter) + 548px); top: 50%; width: max(1200px, 74vw); max-width: none; transform: translateY(-50%) }
+.cc-verdict { font: 600 clamp(64px, 8.2vw, 120px)/.92 var(--figures); letter-spacing: -.03em; color: var(--ink); margin: 8px 0 12px; padding: 0; overflow-wrap: anywhere }
 .cc-verdict.long, .cc-verdict:lang(ml) { font-size: clamp(40px, 5vw, 68px); line-height: 1.08; letter-spacing: 0 }
 .cc-sub { font-size: 20px; line-height: 28px; margin: 0 }
+/* Malayalam letters are tall: lines of a wrapped heading need room, or they run into each other */
+.cc-verdict:lang(ml) { line-height: 1.3 }
+.stApp h2:lang(ml) { line-height: 1.4 }
+
+/* ---- step 1: your photo, a print lying on the floor beside the question */
+.st-key-hero:has(.cc-photo) { display: grid; grid-template-columns: minmax(412px, 5fr) minmax(0, 8fr); grid-template-rows: auto 1fr; gap: 0 48px; padding-bottom: 48px }
+.st-key-hero:has(.cc-photo) > :nth-child(2) { grid-area: 1 / 2 / span 2 / 2 }
+.st-key-hero:has(.cc-photo) > :nth-child(3) { grid-column: 1 }
+.st-key-hero:has(.cc-photo) .st-key-hero_text { padding-bottom: 24px }
+.st-key-hero_check { gap: 16px }
+.st-key-hero:has(.cc-photo) .cc-verdict:lang(ml) { font-size: clamp(min(40px, 9.6vw), 3.4vw, 54px) } /* long words, narrow column */
+.st-key-hero_car .cc-photo { position: relative; box-sizing: content-box; width: min(100% - 24px, 600px * var(--shape)); margin: 24px 0 0 auto; border: 12px solid #f4f3ee; border-radius: 2px; box-shadow: 0 1px 1px rgb(11 23 48 / .25), 0 14px 24px -6px rgb(11 23 48 / .45) }
+.st-key-hero_car .cc-photo img { display: block; width: 100%; height: 100% }
+.st-key-hero_car .cc-mark { position: absolute; box-sizing: border-box; border: 3px solid var(--ink); outline: 2px solid #f4f3ee; border-radius: 3px }
+.st-key-hero_car .cc-mark b { position: absolute; left: -3px; padding: 2px 9px 4px; background: var(--ink); color: #f4f3ee; border-radius: 3px; font: 600 16px/20px var(--figures); white-space: nowrap }
+.st-key-hero_car .cc-mark.other b { left: auto; right: -3px }
+.cc-mark.inside b { top: -3px } .cc-mark.inside.other b { top: auto; bottom: -3px }
+.cc-mark.above b { bottom: calc(100% + 5px) } .cc-mark.below b { top: calc(100% + 5px) }
 
 /* ---- painted plates and bars */
 .insurer { background: #183e7a url(app/static/blue.jpg) }
 .you { background: #f59a0a url(app/static/amber.jpg) }
 .kept { background: #183e7a url(app/static/blue.jpg) }
 .gone { border: 1.5px dashed var(--ink); background: rgb(244 243 238 / .4) } /* no paint: the discount is missing */
-.cc-plates { display: flex; gap: 4px; filter: drop-shadow(0 2px 2px rgb(11 23 48 / .35)) }
+.cc-plates { display: flex; flex-wrap: wrap; gap: 4px; filter: drop-shadow(0 2px 2px rgb(11 23 48 / .35)) }
 .cc-plate { flex: 1 1 min-content; display: flex; flex-direction: column; justify-content: space-between; padding: 12px 16px; border-radius: 6px; box-shadow: inset 1px 1px 0 rgb(255 255 255 / .3), inset -1px -1px 0 rgb(0 0 0 / .28) }
 .cc-plate.insurer { color: #f4f3ee }
+.cc-plate.you { color: var(--ink) }
 .cc-plate span { display: block; font-size: 14px; line-height: 20px }
 .cc-plate b { white-space: nowrap; font: 600 clamp(30px, 3.1vw, 40px)/1.1 var(--figures) }
 
 /* ---- sheets of paper on the floor */
 .st-key-bill_sheet, .st-key-policy_sheet { background: #f4f3ee url(app/static/paper.jpg) 0 0 / 700px; padding: 24px; border-radius: 2px; box-shadow: 0 1px 1px rgb(11 23 48 / .25), 0 10px 18px -6px rgb(11 23 48 / .38) }
-.st-key-work { padding-top: 8px }
-.st-key-policy_sheet h2 { line-height: 40px } /* level with the bill heading and its switch */
-.cc-hint { margin: 0 0 8px; color: var(--quiet); font-size: 14px }
-.cc-line summary, .cc-top, .cc-total { display: grid; grid-template-columns: minmax(120px, 1.1fr) minmax(80px, 1.3fr) 96px 96px; gap: 0 16px; align-items: center }
-.cc-line { border-bottom: 1px solid var(--line) }
-.cc-line summary { padding: 12px 0; cursor: pointer; list-style: none; border-radius: 4px }
-.cc-line summary::-webkit-details-marker { display: none }
-.cc-line summary:hover { background: rgb(18 48 94 / .06) }
-.cc-line summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
-.cc-line .name { font-weight: 600; overflow-wrap: anywhere }
-.cc-line .name::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 10px 2px 2px; border: solid var(--ink); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg) }
-.cc-line[open] .name::before { transform: rotate(45deg) }
-.cc-total .name::before { content: none }
-.cc-line small { font-size: 13px; font-weight: 400; color: var(--quiet); margin-left: 8px }
-.num { text-align: right; font: 600 18px/24px var(--figures); font-variant-numeric: tabular-nums; white-space: nowrap }
-.cc-top .num { font: 400 13px/20px "Source Sans", "Nirmala UI", sans-serif; white-space: normal; align-self: end; padding-bottom: 4px }
-.cc-total { padding: 16px 0 4px; border: 0 }
-.cc-total .name { font: 600 18px/24px var(--figures) }
-mark { color: var(--ink); background: #f59a0a url(app/static/amber.jpg); padding: 2px 6px; margin-right: -6px; border-radius: 3px }
-.cc-bar { display: flex; height: 16px }
+.st-key-bill_sheet:has(.cc-table) { max-width: 860px }
+.st-key-work { padding-top: 8px; gap: 24px }
+[class*="st-key-line_"] { gap: 4px; padding-block: 12px; border-bottom: 1px solid var(--line) }
+.cc-found ul { margin: 0 0 8px } .cc-found p { margin: 0 0 8px }
+.cc-callout { margin: 0; padding: 8px 12px; border-left: 4px solid var(--ink); background: rgb(18 48 94 / .1) }
+
+/* ---- what is wrong: named in words, the red only helps to find it */
+.cc-errors { padding: 16px 20px; border: 3px solid var(--wrong); border-radius: 6px; background: #f4f3ee }
+.cc-errors h2 { font-size: 22px } .cc-errors ul { margin: 0; padding-left: 20px } .cc-errors p { margin: 0 }
+.stApp .cc-errors a { display: inline-block; min-height: 24px; color: var(--wrong); font-weight: 600 }
+.cc-err { margin: 0; padding-left: 8px; border-left: 4px solid var(--wrong); color: var(--wrong); font-size: 14px; line-height: 20px; font-weight: 600 }
+
+/* ---- the table of who pays */
+.stHtml .cc-table { width: 100%; margin: 0; border-collapse: collapse; border: 0 }
+.cc-table th, .cc-table td { border: 0; padding: 12px 0 0; vertical-align: top; text-align: left; background: transparent; color: var(--ink) }
+.cc-table th + th, .cc-table td + td { padding-left: 12px }
+.cc-table thead th { font-size: 13px; font-weight: 400; vertical-align: bottom; padding-bottom: 4px; border-bottom: 1px solid var(--line) }
+.cc-table thead th + th { text-align: right }
+.cc-table tbody th { overflow-wrap: anywhere } /* a long part name may break; a heading word never does */
+.cc-table thead th { overflow-wrap: normal; word-break: normal }
+.cc-table th small { font-size: 13px; font-weight: 400; color: var(--quiet); margin-left: 8px }
+.cc-table .num { width: 96px; text-align: right; font: 600 18px/24px var(--figures); font-variant-numeric: tabular-nums; white-space: nowrap }
+.cc-bar { display: flex; height: 12px; max-width: 320px; margin-top: 4px }
 .cc-bar i:first-child { border-radius: 3px 0 0 3px } .cc-bar i:last-child { border-radius: 0 3px 3px 0 }
-.cc-line ul { margin: 0 0 16px; padding: 0 0 0 36px }
-.cc-line li, .cc-notes li { margin: 0 0 4px; line-height: 24px }
-.cc-line li small { display: block; margin: 0; line-height: 20px }
-.cc-line li a, .st-key-choice a { color: inherit; text-decoration: underline; text-underline-offset: 2px }
+.cc-table .cc-why td { padding: 4px 0; border-bottom: 1px solid var(--line) }
+.cc-why summary, .cc-words summary { min-height: 24px; padding-block: 4px; cursor: pointer; border-radius: 4px }
+.cc-why summary { color: var(--quiet); font-size: 14px }
+.cc-why summary:hover, .cc-words summary:hover { background: rgb(18 48 94 / .06) }
+.cc-why ul { margin: 4px 0 12px; padding: 0 0 0 20px }
+.cc-why li, .cc-notes li { margin: 0 0 4px; line-height: 24px }
+.cc-why li small { display: block; line-height: 24px; font-size: 13px }
+.cc-table tfoot th, .cc-table tfoot td { padding-top: 16px; font: 600 18px/24px var(--figures) }
+mark { color: var(--ink); background: #f59a0a url(app/static/amber.jpg); padding: 2px 6px; margin-right: -6px; border-radius: 3px }
 .cc-notes { margin: 0; padding-left: 20px }
+[data-testid="stElementContainer"]:has(.cc-table) + * h2 { margin-top: 24px }
+.cc-words dt { font-weight: 700; margin-top: 8px } .cc-words dd { margin: 0 }
 
 /* ---- claim or pay */
-.st-key-choice { padding-top: 56px }
-.cc-weigh { display: grid; grid-template-columns: 1fr auto; align-items: end; margin-top: 16px }
+.st-key-choice { padding-top: 16px }
+.st-key-choice > * { max-width: 1000px }
+.cc-weigh { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0 8px; margin-top: 16px }
 .cc-weigh b { font: 600 28px/32px var(--figures) }
 .cc-weigh i { grid-column: 1 / -1; height: 40px; margin-top: 4px; border-radius: 4px; box-shadow: 0 2px 3px rgb(11 23 48 / .35) }
+.st-key-choice h2 { margin-top: 32px }
 .cc-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; margin: 0 0 16px }
 .cc-key i { box-sizing: border-box; width: 16px; height: 16px; border-radius: 3px } .cc-key span { display: flex; align-items: center; gap: 8px }
-.stHtml .cc-years { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none }
-.cc-years li { display: flex; flex-direction: column; margin: 0 }
+.stHtml .cc-years { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none }
+.cc-years li { display: flex; flex-direction: column; margin: 0; min-width: 0 }
 .cc-years .stack { height: 180px; display: flex; flex-direction: column; justify-content: flex-end; margin-bottom: 8px }
 .cc-years .stack i { box-sizing: border-box; border-radius: 4px } .cc-years .gone + .kept { border-radius: 0 0 4px 4px } .cc-years .gone { border-radius: 4px 4px 0 0 !important; border-bottom: 0 }
-.cc-years b { font: 600 20px/24px var(--figures) }
+.cc-years b { font: 600 18px/24px var(--figures) }
 .cc-years small { font-size: 13px; color: var(--quiet) }
 
 /* ---- Streamlit's own controls, as fields on a printed form */
 [data-testid="stNumberInputStepUp"], [data-testid="stNumberInputStepDown"] { display: none }
 [data-testid="stNumberInputContainer"], [data-testid="stSelectbox"] [data-baseweb="select"] > div, [data-testid="stMultiSelect"] [data-baseweb="select"] > div,
 [data-baseweb="input"], [data-baseweb="base-input"], [data-testid="stNumberInput"] input { background: transparent }
-[data-testid="stNumberInputContainer"], [data-testid="stSelectbox"] [data-baseweb="select"] > div, [data-testid="stMultiSelect"] [data-baseweb="select"] > div { background: rgb(18 48 94 / .06); border: 1px solid var(--line); border-radius: 6px }
-[data-testid="stNumberInputContainer"]:focus-within { border-color: var(--ink) }
-[data-testid="stFileUploaderDropzone"] { background: transparent; border: 1px dashed rgb(18 48 94 / .45); border-radius: 6px; padding: 12px }
-[data-testid="stExpander"] details { background: transparent; border-color: var(--line); border-radius: 6px }
-[data-testid="stAlertContainer"] { background: rgb(18 48 94 / .1); color: var(--ink) }
-[data-testid="stDataFrame"] { margin-top: 28px; mix-blend-mode: multiply } /* room for its toolbar, and paper shows through */
-[data-testid="stButtonGroup"] button { background: rgb(244 243 238 / .55); border-color: rgb(18 48 94 / .3); color: var(--ink); min-height: 40px }
-[data-testid="stButtonGroup"] button[data-testid$="Active"] { background: #183e7a url(app/static/blue.jpg); color: #f4f3ee }
+[data-testid="stNumberInputContainer"], [data-testid="stTextInputRootElement"], [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+[data-testid="stMultiSelect"] [data-baseweb="select"] > div { background: rgb(18 48 94 / .06); border: 1px solid var(--edge); border-radius: 6px }
+[data-testid="stTextInputRootElement"]:has([aria-invalid="true"]), [data-testid="stSelectbox"]:has(input[aria-invalid="true"]) [data-baseweb="select"] > div { border: 3px solid var(--wrong) }
+[data-testid="stFileUploaderDropzone"] { background: transparent; border: 1px dashed var(--edge); border-radius: 6px; padding: 12px; flex-wrap: wrap }
+[data-testid="stFileUploaderDropzone"] *:not(button, button *) { color: var(--quiet) }
+[data-testid="stExpander"] details { background: transparent; border-color: var(--edge); border-radius: 6px }
+[data-testid="stTooltipIcon"] button { display: inline-flex; justify-content: center; align-items: center; min-width: 24px; min-height: 24px; color: var(--ink) }
+[data-testid="stCheckbox"] label:not(:has(input:checked)) > div:first-child { background: var(--edge) }
+.stApp [data-testid="stWidgetLabel"] p { color: var(--ink) }
 
-@media (max-width: 1100px) { /* one sheet above the other, so the whole table fits */
-  .st-key-work > div > [data-testid="stHorizontalBlock"], .st-key-work > [data-testid="stHorizontalBlock"] { flex-wrap: wrap }
-  .st-key-work [data-testid="stColumn"]:has(> div .st-key-bill_sheet), .st-key-work [data-testid="stColumn"]:has(> div .st-key-policy_sheet) { flex: 1 1 100%; min-width: 100% }
-}
+.stButton button, [data-testid="stFileUploaderDropzone"] button { min-height: 44px; height: auto; white-space: normal }
+.stApp button[data-testid="stBaseButton-secondary"] { background: #f4f3ee; border: 1px solid var(--edge); color: var(--ink) }
+.stApp button[data-testid="stBaseButton-secondary"]:is(:hover, :focus, :active) { background: #e3e2dc; border-color: var(--ink); color: var(--ink) }
+.stApp button[data-testid="stBaseButton-primary"] { background: #12305e; border: 1px solid var(--ink); color: #f4f3ee }
+.stApp button[data-testid="stBaseButton-primary"]:is(:hover, :focus, :active) { background: #0b2045; color: #f4f3ee }
+.stApp button[data-testid="stBaseButton-tertiary"] { color: var(--ink) }
+.stApp button[data-testid="stBaseButton-tertiary"]:is(:hover, :focus, :active) { color: var(--ink); text-decoration: underline; text-underline-offset: 3px }
+
+[data-testid="stButtonGroup"] [data-baseweb="button-group"] { flex-wrap: wrap }
+.st-key-case [data-testid="stButtonGroup"] [data-baseweb="button-group"] { gap: 4px }
+.stApp .st-key-case [data-testid="stButtonGroup"] button { margin: 0; border-radius: 6px }
+/* Streamlit hides the left border of the button after the chosen one, which only suits joined buttons */
+.stApp .st-key-case [data-testid="stButtonGroup"] [data-baseweb="button-group"] button[kind="segmented_control"]:enabled { border-left-color: var(--edge) }
+.stApp [data-testid="stButtonGroup"] button { background: #f4f3ee; border: 1px solid var(--edge); color: var(--ink); min-height: 40px; height: auto; white-space: normal }
+.stApp [data-testid="stButtonGroup"] button:is(:hover, :focus, :active) { background: #e3e2dc; border-color: var(--ink); color: var(--ink) }
+.stApp [data-testid="stButtonGroup"] button[data-testid$="Active"] { background: #183e7a url(app/static/blue.jpg); border-color: var(--ink); color: #f4f3ee }
+[data-testid="stButtonGroup"] button[data-testid$="Active"] p::before { content: "✓ "; content: "✓ " / "" } /* chosen is not told by colour alone */
+
+/* a dark ring with a light one inside, so that it shows on concrete, paper, blue and amber */
+.stApp :is(a, button, summary, input, textarea, [tabindex]):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px #f4f3ee }
+.stApp input:not([type="checkbox"]):focus-visible { outline-offset: -3px; box-shadow: none }
+.stApp :is([data-testid="stTextInputRootElement"], [data-testid="stNumberInputContainer"], [data-baseweb="select"] > div):focus-within,
+.stApp [data-testid="stCheckbox"] label:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px #f4f3ee }
+.stApp :is(h1, h2):focus { outline: 3px solid var(--ink); outline-offset: 4px }
+
+/* fields side by side line up: each label there has room for two lines, with its words at the bottom */
+.stApp [class*="st-key-line_"] [data-testid="stWidgetLabel"] { min-height: 45px; align-items: flex-end }
+@media (min-width: 641px) { .stApp .st-key-policy_sheet [data-testid="stColumn"] [data-testid="stWidgetLabel"] { min-height: 45px; align-items: flex-end } }
+
 @media (max-width: 1000px) {
-  .st-key-hero { min-height: 0 }
+  .st-key-hero, .st-key-hero:has(.cc-car) { min-height: 0 }
   .st-key-hero_text { width: 100%; padding-bottom: 0 }
   .st-key-hero_car { flex: none; height: 80vw }
   .st-key-hero_car .cc-car { left: 20px; top: auto; bottom: -1vw; width: 160vw; transform: none }
+  .st-key-hero:has(.cc-photo) { grid-template-columns: minmax(0, 1fr); padding-bottom: 32px }
+  .st-key-hero:has(.cc-photo) > :nth-child(2) { grid-area: auto }
+  .st-key-hero:has(.cc-photo) .st-key-hero_text { padding-bottom: 8px }
+  .st-key-hero:has(.cc-photo) .st-key-hero_car { height: auto }
+  .st-key-hero_car .cc-photo { margin: 0 auto 24px }
+  [class*="st-key-line_"] [data-testid="stColumn"] { flex: 1 1 30%; min-width: 30% }
 }
 @media (max-width: 640px) {
   :root { --gutter: 16px }
-  .st-key-bill_sheet, .st-key-policy_sheet { padding: 20px 16px }
-  .cc-line summary, .cc-top, .cc-total { grid-template-columns: 1fr 86px 86px; gap: 6px 8px }
-  .cc-bar { grid-column: 1 / -1; grid-row: 2; height: 12px }
-  .cc-top span:nth-child(2), .cc-total span:nth-child(2) { display: none }
-  .st-key-case [data-testid="stButtonGroup"] > div:last-child { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 100% }
+  .st-key-bill_sheet, .st-key-policy_sheet { padding: 20px 12px }
+  h2 { font-size: 22px; line-height: 28px }
+  .st-key-steps { column-gap: 12px } .st-key-steps button p { font-size: 14px }
+  .cc-table thead th { font-size: 11px; line-height: 16px }
+  [class*="st-key-line_"] [data-testid="stColumn"] { flex: 1 1 40%; min-width: 40% }
+  .st-key-case [data-testid="stButtonGroup"] [data-baseweb="button-group"] { display: grid; grid-template-columns: 1fr 1fr; width: 100% }
   .st-key-case, .st-key-case [data-testid="stButtonGroup"] { width: 100% }
-  .st-key-case [data-testid="stButtonGroup"] button { width: 100%; margin: 0; border-radius: 6px; border-width: 1px }
-  .st-key-age [data-testid="stHorizontalBlock"] { flex-wrap: nowrap }
-  .st-key-age [data-testid="stColumn"] { min-width: 0; flex: 1 1 0 }
-  .cc-line small { display: block; margin-left: 18px }
-  .num { font-size: 16px }
-  .cc-top .num { font-size: 12px }
-  .stHtml .cc-years { gap: 8px } .cc-years b { font-size: 16px } .cc-years span { font-size: 13px } .cc-years small { font-size: 12px }
-  .cc-years .stack { height: 140px }
+  .st-key-case [data-testid="stButtonGroup"] button { width: 100% }
+  .cc-table th + th, .cc-table td + td { padding-left: 8px }
+  .cc-table .num { width: 72px; font-size: 16px }
+  .cc-table th small { display: block; margin: 0 }
+  .st-key-hero_car .cc-mark b { padding: 1px 6px 2px; font-size: 13px; line-height: 16px }
+  .cc-years .stack { height: 120px }
+}
+@media (max-width: 360px) { /* a chosen material would be cut short in half a row */
+  [class*="st-key-line_"] [data-testid="stColumn"]:nth-child(-n+2) { flex-basis: 100% }
+}
+@media (max-width: 420px) {
+  .cc-verdict { font-size: 56px }
+  .cc-verdict.long, .cc-verdict:lang(ml), .st-key-hero:has(.cc-photo) .cc-verdict:lang(ml) { font-size: 32px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
+}
+/* Windows High Contrast keeps url() backgrounds, so forced text could vanish on them: the textures go, shapes keep an edge. */
+@media (forced-colors: active) {
+  *, *::before, *::after { background-image: none !important }
+  .insurer, .kept { forced-color-adjust: none; background: #12305e; color: #f4f3ee; border: 2px solid #f4f3ee }
+  .you, mark { forced-color-adjust: none; background: #f59a0a; color: #12305e; border: 2px solid #12305e }
+  .gone { border: 2px dashed CanvasText }
+  .st-key-hero_car .cc-mark { border-color: Highlight; outline-color: Canvas }
+  .st-key-hero_car .cc-mark b { background: Canvas; color: CanvasText; border: 1px solid CanvasText }
+  .st-key-hero_car .cc-photo, .st-key-bill_sheet, .st-key-policy_sheet { border: 1px solid CanvasText }
+  .stApp [data-testid="stButtonGroup"] button[data-testid$="Active"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight }
+  .stApp [data-testid="stButtonGroup"] button[data-testid$="Active"] * { color: HighlightText }
+  .stApp .st-key-steps button:not([aria-current]) { border-bottom-color: Canvas }
+  [data-testid="stCheckbox"] label > div:first-child { border: 1px solid CanvasText }
+  [data-testid="stCheckbox"] label > div:first-child > div { forced-color-adjust: none; background: CanvasText }
+  [data-testid="stCheckbox"] label:has(input:checked) > div:first-child > div { background: HighlightText }
+  [data-testid="stCheckbox"] label:has(input:checked) > div:first-child { forced-color-adjust: none; background: Highlight }
 }

@@ -1,8 +1,10 @@
 import unittest
 from datetime import date
 from pathlib import Path
+from unittest import mock
 
 from calculator import load_rules
+from errors import InputError
 from policy import find_values, read_pdf
 
 TODAY = date(2026, 12, 31)
@@ -47,15 +49,30 @@ class FindValues(unittest.TestCase):
 
 
 class ReadPdf(unittest.TestCase):
-    def test_not_a_pdf(self):
-        with self.assertRaisesRegex(ValueError, "could not be read"):
-            read_pdf(b"hello")
+    def rejected(self, data):
+        with self.assertLogs("policy", "WARNING") as logs, self.assertRaises(InputError) as raised:
+            read_pdf(data)
+        self.assertEqual(len(logs.output), 1)
+        return raised.exception.key, logs.output[0]
 
-    def test_password_and_scanned_files_say_what_to_do(self):
+    def test_not_a_pdf(self):
+        key, log = self.rejected(b"hello my secret")
+        self.assertEqual(key, "err_pdf_unreadable")
+        self.assertIn("PdfminerException", log)
+        self.assertNotIn("secret", log)
+
+    def test_password_and_scanned_files_have_their_own_message(self):
         folder = Path(__file__).parent / "files"
-        for name, message in (("locked.pdf", "password"), ("blank.pdf", "scan")):
-            with self.subTest(name), self.assertRaisesRegex(ValueError, message):
-                read_pdf((folder / name).read_bytes())
+        for name, key in (("locked.pdf", "err_pdf_password"), ("blank.pdf", "err_pdf_scan")):
+            with self.subTest(name):
+                self.assertEqual(self.rejected((folder / name).read_bytes())[0], key)
+
+    def test_anything_pdfminer_raises_on_a_damaged_page_is_caught(self):
+        with mock.patch("pdfplumber.open", side_effect=KeyError("secret")):
+            key, log = self.rejected(b"")
+        self.assertEqual(key, "err_pdf_unreadable")
+        self.assertIn("KeyError", log)
+        self.assertNotIn("secret", log)
 
 
 if __name__ == "__main__":
