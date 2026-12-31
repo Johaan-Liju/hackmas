@@ -1,0 +1,19 @@
+[theme]
+base = "light"
+primaryColor = "#12305E"
+backgroundColor = "#F4F3EE"
+secondaryBackgroundColor = "#E3E2DC"
+textColor = "#12305E"
+font = "'Source Sans', 'Nirmala UI', sans-serif" # Nirmala UI draws the Malayalam
+headingFont = "Bahnschrift, 'DIN Alternate', 'Nirmala UI', sans-serif"
+
+[client]
+toolbarMode = "minimal"
+
+[server]
+address = "localhost" # only this computer can open the app
+enableStaticServing = true # the textures in static/
+maxUploadSize = 10 # MB
+
+[browser]
+gatherUsageStats = false

@@ -1,0 +1,120 @@
+/* Three colours: concrete and paper (neutral), deep blue #12305E, and amber #F59A0A, which only marks what you pay. */
+:root {
+  --ink: #12305e; --quiet: rgb(18 48 94 / .78); --line: rgb(18 48 94 / .2);
+  --figures: Bahnschrift, "DIN Alternate", "Nirmala UI", sans-serif;
+  --gutter: max(24px, calc((100% - 1240px) / 2));
+}
+/* Streamlit pins its header. Everything here scrolls with the page. */
+[data-testid="stHeader"] { display: none }
+[data-testid="stMainBlockContainer"] { padding: 0 0 64px; max-width: none; flex: none; min-height: 100%; background: #cfceca url(app/static/concrete.jpg) 0 0 / 640px }
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] { gap: 0 }
+.st-key-top, .st-key-hero, .st-key-work, .st-key-choice { padding-inline: var(--gutter) }
+h2, h3 { font-family: var(--figures); font-weight: 600; color: var(--ink); padding: 0; margin: 0; letter-spacing: 0 }
+h2 { font-size: 28px; line-height: 32px }
+h3 { font-size: 18px; line-height: 24px; margin: 24px 0 8px }
+.stApp [data-testid="stCaptionContainer"], .stApp [data-testid="stCaptionContainer"] * { color: var(--quiet); opacity: 1 }
+
+.st-key-top { flex: none; height: 72px } /* flex: none, or Streamlit ignores the height */
+.cc-logo { font: 600 22px/1 var(--figures); margin: 0; white-space: nowrap }
+
+/* ---- the huge car, running off the page */
+.st-key-hero { position: relative; overflow: clip; min-height: 640px }
+.st-key-hero_text { position: relative; z-index: 1; width: 520px; max-width: 100%; gap: 16px; padding-block: 24px 32px }
+.st-key-hero_car, .st-key-hero_car * { position: static }
+.st-key-hero_car .cc-car { position: absolute; left: calc(var(--gutter) + 548px); top: 50%; width: max(1440px, 74vw); max-width: none; transform: translateY(-50%) }
+.cc-verdict { font: 600 clamp(64px, 8.2vw, 120px)/.92 var(--figures); letter-spacing: -.03em; color: var(--ink); margin: 8px 0 12px; padding: 0 }
+.cc-verdict.long, .cc-verdict:lang(ml) { font-size: clamp(40px, 5vw, 68px); line-height: 1.08; letter-spacing: 0 }
+.cc-sub { font-size: 20px; line-height: 28px; margin: 0 }
+
+/* ---- painted plates and bars */
+.insurer { background: #183e7a url(app/static/blue.jpg) }
+.you { background: #f59a0a url(app/static/amber.jpg) }
+.kept { background: #183e7a url(app/static/blue.jpg) }
+.gone { border: 1.5px dashed var(--ink); background: rgb(244 243 238 / .4) } /* no paint: the discount is missing */
+.cc-plates { display: flex; gap: 4px; filter: drop-shadow(0 2px 2px rgb(11 23 48 / .35)) }
+.cc-plate { flex: 1 1 min-content; display: flex; flex-direction: column; justify-content: space-between; padding: 12px 16px; border-radius: 6px; box-shadow: inset 1px 1px 0 rgb(255 255 255 / .3), inset -1px -1px 0 rgb(0 0 0 / .28) }
+.cc-plate.insurer { color: #f4f3ee }
+.cc-plate span { display: block; font-size: 14px; line-height: 20px }
+.cc-plate b { white-space: nowrap; font: 600 clamp(30px, 3.1vw, 40px)/1.1 var(--figures) }
+
+/* ---- sheets of paper on the floor */
+.st-key-bill_sheet, .st-key-policy_sheet { background: #f4f3ee url(app/static/paper.jpg) 0 0 / 700px; padding: 24px; border-radius: 2px; box-shadow: 0 1px 1px rgb(11 23 48 / .25), 0 10px 18px -6px rgb(11 23 48 / .38) }
+.st-key-work { padding-top: 8px }
+.st-key-policy_sheet h2 { line-height: 40px } /* level with the bill heading and its switch */
+.cc-hint { margin: 0 0 8px; color: var(--quiet); font-size: 14px }
+.cc-line summary, .cc-top, .cc-total { display: grid; grid-template-columns: minmax(120px, 1.1fr) minmax(80px, 1.3fr) 96px 96px; gap: 0 16px; align-items: center }
+.cc-line { border-bottom: 1px solid var(--line) }
+.cc-line summary { padding: 12px 0; cursor: pointer; list-style: none; border-radius: 4px }
+.cc-line summary::-webkit-details-marker { display: none }
+.cc-line summary:hover { background: rgb(18 48 94 / .06) }
+.cc-line summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
+.cc-line .name { font-weight: 600; overflow-wrap: anywhere }
+.cc-line .name::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 10px 2px 2px; border: solid var(--ink); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg) }
+.cc-line[open] .name::before { transform: rotate(45deg) }
+.cc-total .name::before { content: none }
+.cc-line small { font-size: 13px; font-weight: 400; color: var(--quiet); margin-left: 8px }
+.num { text-align: right; font: 600 18px/24px var(--figures); font-variant-numeric: tabular-nums; white-space: nowrap }
+.cc-top .num { font: 400 13px/20px "Source Sans", "Nirmala UI", sans-serif; white-space: normal; align-self: end; padding-bottom: 4px }
+.cc-total { padding: 16px 0 4px; border: 0 }
+.cc-total .name { font: 600 18px/24px var(--figures) }
+mark { color: var(--ink); background: #f59a0a url(app/static/amber.jpg); padding: 2px 6px; margin-right: -6px; border-radius: 3px }
+.cc-bar { display: flex; height: 16px }
+.cc-bar i:first-child { border-radius: 3px 0 0 3px } .cc-bar i:last-child { border-radius: 0 3px 3px 0 }
+.cc-line ul { margin: 0 0 16px; padding: 0 0 0 36px }
+.cc-line li, .cc-notes li { margin: 0 0 4px; line-height: 24px }
+.cc-notes { margin: 0; padding-left: 20px }
+
+/* ---- claim or pay */
+.st-key-choice { padding-top: 56px }
+.cc-weigh { display: grid; grid-template-columns: 1fr auto; align-items: end; margin-top: 16px }
+.cc-weigh b { font: 600 28px/32px var(--figures) }
+.cc-weigh i { grid-column: 1 / -1; height: 40px; margin-top: 4px; border-radius: 4px; box-shadow: 0 2px 3px rgb(11 23 48 / .35) }
+.cc-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; margin: 0 0 16px }
+.cc-key i { box-sizing: border-box; width: 16px; height: 16px; border-radius: 3px } .cc-key span { display: flex; align-items: center; gap: 8px }
+.stHtml .cc-years { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none }
+.cc-years li { display: flex; flex-direction: column; margin: 0 }
+.cc-years .stack { height: 180px; display: flex; flex-direction: column; justify-content: flex-end; margin-bottom: 8px }
+.cc-years .stack i { box-sizing: border-box; border-radius: 4px } .cc-years .gone + .kept { border-radius: 0 0 4px 4px } .cc-years .gone { border-radius: 4px 4px 0 0 !important; border-bottom: 0 }
+.cc-years b { font: 600 20px/24px var(--figures) }
+.cc-years small { font-size: 13px; color: var(--quiet) }
+
+/* ---- Streamlit's own controls, as fields on a printed form */
+[data-testid="stNumberInputStepUp"], [data-testid="stNumberInputStepDown"] { display: none }
+[data-testid="stNumberInputContainer"], [data-testid="stSelectbox"] [data-baseweb="select"] > div, [data-testid="stMultiSelect"] [data-baseweb="select"] > div,
+[data-baseweb="input"], [data-baseweb="base-input"], [data-testid="stNumberInput"] input { background: transparent }
+[data-testid="stNumberInputContainer"], [data-testid="stSelectbox"] [data-baseweb="select"] > div, [data-testid="stMultiSelect"] [data-baseweb="select"] > div { background: rgb(18 48 94 / .06); border: 1px solid var(--line); border-radius: 6px }
+[data-testid="stNumberInputContainer"]:focus-within { border-color: var(--ink) }
+[data-testid="stFileUploaderDropzone"] { background: transparent; border: 1px dashed rgb(18 48 94 / .45); border-radius: 6px; padding: 12px }
+[data-testid="stExpander"] details { background: transparent; border-color: var(--line); border-radius: 6px }
+[data-testid="stAlertContainer"] { background: rgb(18 48 94 / .1); color: var(--ink) }
+[data-testid="stDataFrame"] { margin-top: 28px; mix-blend-mode: multiply } /* room for its toolbar, and paper shows through */
+[data-testid="stButtonGroup"] button { background: rgb(244 243 238 / .55); border-color: rgb(18 48 94 / .3); color: var(--ink); min-height: 40px }
+[data-testid="stButtonGroup"] button[data-testid$="Active"] { background: #183e7a url(app/static/blue.jpg); color: #f4f3ee }
+
+@media (max-width: 1100px) { /* one sheet above the other, so the whole table fits */
+  .st-key-work > div > [data-testid="stHorizontalBlock"], .st-key-work > [data-testid="stHorizontalBlock"] { flex-wrap: wrap }
+  .st-key-work [data-testid="stColumn"]:has(> div .st-key-bill_sheet), .st-key-work [data-testid="stColumn"]:has(> div .st-key-policy_sheet) { flex: 1 1 100%; min-width: 100% }
+}
+@media (max-width: 1000px) {
+  .st-key-hero { min-height: 0 }
+  .st-key-hero_text { width: 100%; padding-bottom: 0 }
+  .st-key-hero_car { flex: none; height: 80vw }
+  .st-key-hero_car .cc-car { left: 20px; top: auto; bottom: -1vw; width: 160vw; transform: none }
+}
+@media (max-width: 640px) {
+  :root { --gutter: 16px }
+  .st-key-bill_sheet, .st-key-policy_sheet { padding: 20px 16px }
+  .cc-line summary, .cc-top, .cc-total { grid-template-columns: 1fr 86px 86px; gap: 6px 8px }
+  .cc-bar { grid-column: 1 / -1; grid-row: 2; height: 12px }
+  .cc-top span:nth-child(2), .cc-total span:nth-child(2) { display: none }
+  .st-key-case [data-testid="stButtonGroup"] > div:last-child { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 100% }
+  .st-key-case, .st-key-case [data-testid="stButtonGroup"] { width: 100% }
+  .st-key-case [data-testid="stButtonGroup"] button { width: 100%; margin: 0; border-radius: 6px; border-width: 1px }
+  .st-key-age [data-testid="stHorizontalBlock"] { flex-wrap: nowrap }
+  .st-key-age [data-testid="stColumn"] { min-width: 0; flex: 1 1 0 }
+  .cc-line small { display: block; margin-left: 18px }
+  .num { font-size: 16px }
+  .cc-top .num { font-size: 12px }
+  .stHtml .cc-years { gap: 8px } .cc-years b { font-size: 16px } .cc-years span { font-size: 13px } .cc-years small { font-size: 12px }
+  .cc-years .stack { height: 140px }
+}

@@ -1,0 +1,37 @@
+# ClaimCheck default rules. Edit this file to change what the app uses.
+# These are common defaults. The wording of your own policy overrides them.
+
+[depreciation] # % cut from the part cost, by material
+plastic = 50
+rubber = 50
+nylon = 50
+tyre = 50
+tube = 50
+battery = 50
+fibreglass = 30
+glass = 0
+
+[metal_by_age] # [car age in months, up to and including, % cut]
+bands = [[6, 0], [12, 5], [24, 10], [36, 15], [48, 25], [60, 35], [120, 40]]
+older = 50
+
+[paint]
+depreciation = 50   # % cut from the paint material
+material_share = 25 # % of the painting charge treated as material when the bill does not split it
+
+[deductible] # rupees, taken once per claim. Zero dep does not remove it.
+up_to_cc = 1500
+small = 1000
+large = 2000
+
+[zero_dep]
+not_covered = [] # materials your zero-dep add-on leaves out, e.g. ["tyre", "tube", "battery"]
+
+[ncb]
+slabs = [0, 20, 25, 35, 45, 50] # % discount, one step up per claim-free year
+years = 5
+
+[checks] # words that trigger an "ask your garage" note
+consumables = ["engine oil", "gear oil", "brake oil", "brake fluid", "coolant", "grease", "nut", "nuts", "bolt", "bolts", "clip", "clips", "washer", "sealant", "ac gas"]
+not_accident = ["service", "servicing", "polish", "polishing", "teflon", "ceramic", "car wash", "washing", "seat cover", "floor mat", "perfume", "accessory", "accessories", "wiper blade", "air filter", "oil filter"]
+unpainted_materials = ["glass", "tyre", "tube", "battery", "rubber"]

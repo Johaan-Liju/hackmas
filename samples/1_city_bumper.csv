@@ -1,0 +1,5 @@
+part,material,part_cost,labour,paint,paint_material
+Front bumper,plastic,8000,1000,4000,
+Bonnet,metal,12000,1500,6000,
+Windshield,glass,7000,800,0,
+Headlamp LH,plastic,6500,300,0,
