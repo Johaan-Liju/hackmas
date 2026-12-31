@@ -39,6 +39,8 @@ TEXTS = {
         "Your zero dep leaves out this material, so you pay this cut.",
         "നിങ്ങളുടെ സീറോ ഡെപ്പിൽ ഈ മെറ്റീരിയൽ ഉൾപ്പെടുന്നില്ല. അതിനാൽ ഈ തുക നിങ്ങൾ നൽകണം."),
     "yours": ("You pay this cut.", "ഈ തുക നിങ്ങൾ നൽകണം."),
+    "source": ("Source: {name}", "ഉറവിടം: {name}"),
+    "own_figure": ("This is your own figure, not the usual one.", "ഇത് നിങ്ങൾ നൽകിയ കണക്കാണ്, സാധാരണ നിരക്കല്ല."),
     "sum": (
         "Insurer pays {total} − {part_cut} − {paint_cut} = {insurer}.",
         "ഇൻഷുറൻസ് കമ്പനി നൽകുന്നത്: {total} − {part_cut} − {paint_cut} = {insurer}."),
@@ -92,7 +94,8 @@ TEXTS = {
 MATERIALS = {
     "metal": ("Metal", "ലോഹ"), "plastic": ("Plastic", "പ്ലാസ്റ്റിക്"), "rubber": ("Rubber", "റബ്ബർ"),
     "nylon": ("Nylon", "നൈലോൺ"), "tyre": ("Tyre", "ടയർ"), "tube": ("Tube", "ട്യൂബ്"),
-    "battery": ("Battery", "ബാറ്ററി"), "fibreglass": ("Fibreglass", "ഫൈബർഗ്ലാസ്"), "glass": ("Glass", "ഗ്ലാസ്"),
+    "battery": ("Battery", "ബാറ്ററി"), "airbag": ("Air bag", "എയർബാഗ്"),
+    "fibreglass": ("Fibreglass", "ഫൈബർഗ്ലാസ്"), "glass": ("Glass", "ഗ്ലാസ്"),
 }
 
 
@@ -126,7 +129,16 @@ def age_text(months, lang):
     return " ".join(parts) or pick(("under 1 month", "ഒരു മാസത്തിൽ താഴെ"), lang)
 
 
+def cite(kind, figure, rules, lang):
+    """The (label, link) for a figure. A figure the user changed is never credited to the source."""
+    if figure in rules.get("changed", ()):
+        return t("own_figure", lang), None
+    name, url = rules["sources"][kind]
+    return t("source", lang, name=name), url
+
+
 def explain_line(line, age_months, zero_dep, rules, lang):
+    """The steps behind one line of the bill, as (text, source or None)."""
     def who_pays(rule_cut, cut):
         if not rule_cut:
             return ""
@@ -139,19 +151,21 @@ def explain_line(line, age_months, zero_dep, rules, lang):
             rule = t("metal_rule", lang, age=age_text(age_months, lang), **values)
         else:
             rule = t("part_rule", lang, material=pick(MATERIALS.get(line.material, (line.material,) * 2), lang), **values)
-        out.append(rule + who_pays(line.part_rule_cut, line.part_cut))
+        out.append((rule + who_pays(line.part_rule_cut, line.part_cut), cite("parts", line.material, rules, lang)))
     if line.labour:
-        out.append(t("labour", lang, labour=rupees(line.labour)))
+        out.append((t("labour", lang, labour=rupees(line.labour)), None))
     if line.paint:
         material, paint = rupees(line.paint_material), rupees(line.paint)
         if line.paint_is_split:
-            out.append(t("paint_split", lang, material=material, paint=paint))
+            out.append((t("paint_split", lang, material=material, paint=paint), None))
         else:
-            out.append(t("paint_assumed", lang, share=rules["paint"]["material_share"], material=material, paint=paint))
-        out.append(t("paint_rule", lang, rate=rules["paint"]["depreciation"], material=material,
-                     cut=rupees(line.paint_rule_cut)) + who_pays(line.paint_rule_cut, line.paint_cut))
-    out.append(t("sum", lang, total=rupees(line.total), part_cut=rupees(line.part_cut),
-                 paint_cut=rupees(line.paint_cut), insurer=rupees(line.insurer_pays)))
+            out.append((t("paint_assumed", lang, share=rules["paint"]["material_share"], material=material, paint=paint),
+                        cite("paint", "material_share", rules, lang)))
+        out.append((t("paint_rule", lang, rate=rules["paint"]["depreciation"], material=material,
+                      cut=rupees(line.paint_rule_cut)) + who_pays(line.paint_rule_cut, line.paint_cut),
+                    cite("paint", "depreciation", rules, lang)))
+    out.append((t("sum", lang, total=rupees(line.total), part_cut=rupees(line.part_cut),
+                  paint_cut=rupees(line.paint_cut), insurer=rupees(line.insurer_pays)), None))
     return out
 
 

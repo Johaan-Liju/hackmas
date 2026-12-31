@@ -62,6 +62,8 @@ mark { color: var(--ink); background: #f59a0a url(app/static/amber.jpg); padding
 .cc-bar i:first-child { border-radius: 3px 0 0 3px } .cc-bar i:last-child { border-radius: 0 3px 3px 0 }
 .cc-line ul { margin: 0 0 16px; padding: 0 0 0 36px }
 .cc-line li, .cc-notes li { margin: 0 0 4px; line-height: 24px }
+.cc-line li small { display: block; margin: 0; line-height: 20px }
+.cc-line li a, .st-key-choice a { color: inherit; text-decoration: underline; text-underline-offset: 2px }
 .cc-notes { margin: 0; padding-left: 20px }
 
 /* ---- claim or pay */

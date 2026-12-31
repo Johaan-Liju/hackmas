@@ -85,8 +85,16 @@ class App(unittest.TestCase):
         return next(b for b in self.app.button if b.label == label)
 
     def test_policy_rate_overrides_the_default(self):
+        self.assertNotIn("your own figure", page(self.app))
         self.app.number_input(key="rate_plastic").set_value(0).run()
         self.assertIn("₹43,050", page(self.app))
+        self.assertEqual(page(self.app).count("your own figure"), 2)  # the two plastic parts, and nothing else
+
+    def test_a_deductible_you_type_is_not_credited_to_a_source(self):
+        self.assertIn("Source: Tata AIG", page(self.app))
+        self.app.number_input(key="deductible").set_value(5000).run()
+        self.assertNotIn("Source: Tata AIG", page(self.app))
+        self.assertIn("Source: India Motor Tariff, GR.27", page(self.app))
 
     def test_your_own_bill_starts_empty_and_takes_a_csv(self):
         self.assertIn("Add your repair bill", self.choose("case", "Your own bill"))

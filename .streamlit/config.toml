@@ -11,7 +11,6 @@ headingFont = "Bahnschrift, 'DIN Alternate', 'Nirmala UI', sans-serif"
 toolbarMode = "minimal"
 
 [server]
-address = "localhost" # only this computer can open the app
 enableStaticServing = true # the textures in static/
 maxUploadSize = 10 # MB
 

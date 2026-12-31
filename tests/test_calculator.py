@@ -36,7 +36,7 @@ class Deductible(unittest.TestCase):
 class Depreciation(unittest.TestCase):
     def test_rate_for_every_non_metal_material(self):
         for material, cut in {"plastic": 500, "rubber": 500, "nylon": 500, "tyre": 500, "tube": 500,
-                              "battery": 500, "fibreglass": 300, "glass": 0}.items():
+                              "battery": 500, "airbag": 500, "fibreglass": 300, "glass": 0}.items():
             with self.subTest(material):
                 self.assertEqual(claim(Line("x", material, 1000, 0, 0)).lines[0].part_cut, cut)
 

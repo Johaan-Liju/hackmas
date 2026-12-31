@@ -9,8 +9,12 @@ from texts import MATERIALS, TEXTS, esc, explain_flag, explain_line, rupees, ver
 RULES = load_rules()
 
 
+def steps(line, lang="en", zero_dep=False, rules=RULES):
+    return explain_line(assess([line], 30, zero_dep, 0, rules).lines[0], 30, zero_dep, rules, lang)
+
+
 def explain(line, lang="en", zero_dep=False, rules=RULES):
-    return " ".join(explain_line(assess([line], 30, zero_dep, 0, rules).lines[0], 30, zero_dep, rules, lang))
+    return " ".join(text for text, _ in steps(line, lang, zero_dep, rules))
 
 
 class Rupees(unittest.TestCase):
@@ -57,6 +61,18 @@ class ExplainLine(unittest.TestCase):
     def test_zero_dep_exclusion_is_explained(self):
         rules = {**RULES, "zero_dep": {"not_covered": ["tyre"]}}
         self.assertIn("leaves out", explain(Line("Tyre", "tyre", 100, 0, 0), zero_dep=True, rules=rules))
+
+    def test_every_rate_links_to_its_source(self):
+        names = [source and source[0] for _, source in steps(self.bumper)]
+        self.assertEqual(names, ["Source: India Motor Tariff, GR.9", None, "Source: Digit policy wording", "Source: Digit policy wording", None])
+        self.assertTrue(all(source[1].startswith("https://") for _, source in steps(self.bumper) if source))
+
+    def test_a_changed_rate_is_not_credited_to_the_source(self):
+        rules = {**RULES, "changed": {"plastic", "material_share"}}
+        own = ("This is your own figure, not the usual one.", None)
+        sources = [source for _, source in steps(self.bumper, rules=rules)]
+        self.assertEqual([sources[0], sources[2]], [own, own])
+        self.assertEqual(sources[3][0], "Source: Digit policy wording")
 
 
 class Verdict(unittest.TestCase):

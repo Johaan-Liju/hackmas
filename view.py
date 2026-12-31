@@ -3,7 +3,7 @@ import base64
 from html import escape
 
 from car import draw, regions
-from texts import MATERIALS, explain_flag, explain_line, pick, rupees, t
+from texts import MATERIALS, cite, explain_flag, explain_line, pick, rupees, t
 
 
 def headline(title, detail, lang):
@@ -28,17 +28,22 @@ def plates(claim, lang):
 def bill(claim, age_months, zero_dep, deductible, rules, lang):
     longest = max((line.total for line in claim.lines), default=0) or 1
 
+    def step(text, source):
+        label, url = source or ("", None)
+        link = f'<a href="{escape(url)}" target="_blank">{escape(label)}</a>' if url else escape(label)
+        return f"<li>{escape(text)}{f'<small>{link}</small>' if label else ''}</li>"
+
     def row(name, note, insurer, you, steps, is_open=False):
         bars = "".join(f'<i class="{kind}" style="width:{float(amount / longest * 100):.2f}%"></i>'
                        for kind, amount in (("insurer", insurer), ("you", you)) if amount > 0)
         return (f'<details class="cc-line"{" open" if is_open else ""}><summary><span class="name">{escape(name)}<small>{escape(note)}</small></span>'
                 f'<span class="cc-bar">{bars}</span><span class="num">{rupees(insurer)}</span><span class="num">{rupees(you)}</span></summary>'
-                f'<ul>{"".join(f"<li>{escape(step)}</li>" for step in steps)}</ul></details>')
+                f'<ul>{"".join(step(*s) for s in steps)}</ul></details>')
 
     rows = [row(line.part, pick(MATERIALS[line.material], lang) if line.material in MATERIALS else line.material,
                 line.insurer_pays, line.you_pay, explain_line(line, age_months, zero_dep, rules, lang), i == 0)
             for i, line in enumerate(claim.lines)]
-    rows.append(row(t("deductible_label", lang), "", -claim.deductible, claim.deductible, [t("deductible", lang, amount=rupees(deductible))]))
+    rows.append(row(t("deductible_label", lang), "", -claim.deductible, claim.deductible, [(t("deductible", lang, amount=rupees(deductible)), cite("deductible", "deductible", rules, lang))]))
     return (f'<p class="cc-hint">{t("why_head", lang)}</p><div class="cc-bill" lang="{lang}">'
             f'<div class="cc-line cc-top"><span></span><span></span><span class="num">{t("insurer_pays", lang)}</span><span class="num">{t("you_pay", lang)}</span></div>'
             f'{"".join(rows)}<div class="cc-line cc-total"><span class="name">{t("total", lang)}</span><span></span>'

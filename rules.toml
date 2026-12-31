@@ -1,25 +1,27 @@
 # ClaimCheck default rules. Edit this file to change what the app uses.
 # These are common defaults. The wording of your own policy overrides them.
+# Sources, with page numbers, are in README.md under "Where the rates come from".
 
-[depreciation] # % cut from the part cost, by material
+[depreciation] # % cut from the part cost, by material (India Motor Tariff, GR.9)
 plastic = 50
 rubber = 50
 nylon = 50
 tyre = 50
 tube = 50
 battery = 50
+airbag = 50
 fibreglass = 30
 glass = 0
 
-[metal_by_age] # [car age in months, up to and including, % cut]
+[metal_by_age] # [car age in months, up to and including, % cut] (India Motor Tariff, GR.9)
 bands = [[6, 0], [12, 5], [24, 10], [36, 15], [48, 25], [60, 35], [120, 40]]
 older = 50
 
-[paint]
+[paint] # Digit and ICICI Lombard policy wordings
 depreciation = 50   # % cut from the paint material
 material_share = 25 # % of the painting charge treated as material when the bill does not split it
 
-[deductible] # rupees, taken once per claim. Zero dep does not remove it.
+[deductible] # rupees, taken once per claim. Zero dep does not remove it. The 2002 tariff said 500 and 1000.
 up_to_cc = 1500
 small = 1000
 large = 2000
@@ -27,9 +29,15 @@ large = 2000
 [zero_dep]
 not_covered = [] # materials your zero-dep add-on leaves out, e.g. ["tyre", "tube", "battery"]
 
-[ncb]
+[ncb] # India Motor Tariff, GR.27
 slabs = [0, 20, 25, 35, 45, 50] # % discount, one step up per claim-free year
 years = 5
+
+[sources] # the name and link shown beside each figure. Update these if you change a rate above.
+parts = ["India Motor Tariff, GR.9", "https://www.newindia.co.in/cms/2a38793a-2c85-4d42-bc23-d510918c432e/IMT%202002.pdf?guest=true#page=9"]
+paint = ["Digit policy wording", "https://godigit.com/content/dam/godigit/directportal/en/downloads/car/policy-wordings-digit-private-car-package-policy-multi-year.pdf#page=2"]
+deductible = ["Tata AIG", "https://www.tataaig.com/motor-insurance/car-insurance/deductibles-in-car-insurance"]
+ncb = ["India Motor Tariff, GR.27", "https://www.newindia.co.in/cms/2a38793a-2c85-4d42-bc23-d510918c432e/IMT%202002.pdf?guest=true#page=16"]
 
 [checks] # words that trigger an "ask your garage" note
 consumables = ["engine oil", "gear oil", "brake oil", "brake fluid", "coolant", "grease", "nut", "nuts", "bolt", "bolts", "clip", "clips", "washer", "sealant", "ac gas"]

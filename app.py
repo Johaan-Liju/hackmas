@@ -9,7 +9,7 @@ from calculator import Line, assess, claim_or_pay, default_deductible, load_rule
 from estimate import COLUMNS, find_flags, materials, read_csv
 from photo import suggest_parts
 from policy import find_values, read_pdf
-from texts import MATERIALS, esc, rupees, t, verdict
+from texts import MATERIALS, cite, esc, rupees, t, verdict
 from view import bill, car, choice_chart, garage_notes, headline, plates
 
 RULES = load_rules()
@@ -168,7 +168,7 @@ with bill_sheet:
 with policy_sheet:
     st.html("<h2>Car and policy</h2>")
     st.file_uploader("Fill this in from your policy (PDF)", type="pdf", key=f"policy_{state.sample}", on_change=load_policy,
-                     help="Read on this computer without AI. Nothing is sent anywhere.")
+                     help="Read by this app without AI. It is not saved or passed on.")
     if "policy_error" in state:
         st.error(state.policy_error)
     if "policy_found" in state:
@@ -191,9 +191,9 @@ with policy_sheet:
     age = state.years * 12 + state.months
 
     with st.expander("Rates used, if your policy differs"):
+        usual = {"metal": metal_rate(age, RULES), **RULES["depreciation"]}
         rates, columns = {}, st.columns(2)
-        for i, material in enumerate(materials(RULES)):
-            default = metal_rate(age, RULES) if material == "metal" else RULES["depreciation"][material]
+        for i, (material, default) in enumerate(usual.items()):
             # the metal key includes the rate, so a new car age brings its own default
             key = f"rate_metal_{default}" if material == "metal" else f"rate_{material}"
             rates[material] = columns[i % 2].number_input(f"{MATERIALS.get(material, (material,))[0]} %", 0, 100, default, key=key)
@@ -202,9 +202,13 @@ with policy_sheet:
         paint_share = right.number_input("Material share of paint charge %", 0, 100, RULES["paint"]["material_share"], key="paint_share")
         left_out = st.multiselect("Zero dep leaves out", materials(RULES), RULES["zero_dep"]["not_covered"], key="left_out",
                                   help="Some zero-dep add-ons do not cover tyres, tubes and batteries.")
-    rules = {**RULES, "depreciation": {k: v for k, v in rates.items() if k != "metal"},
+    paint = {"depreciation": paint_rate, "material_share": paint_share}
+    used = {**rates, **paint, "deductible": state.deductible}
+    usual = {**usual, **RULES["paint"], "deductible": default_deductible(state.cc, RULES)}
+    rules = {**RULES, "changed": {name for name in used if used[name] != usual[name]},
+             "depreciation": {k: v for k, v in rates.items() if k != "metal"},
              "metal_by_age": {"bands": [], "older": rates["metal"]},
-             "paint": {"depreciation": paint_rate, "material_share": paint_share},
+             "paint": paint,
              "zero_dep": {"not_covered": left_out}}
 
 # ---- The answer
@@ -250,6 +254,7 @@ if lines:
             notes = [t("assumption", lang, premium=rupees(state.premium))]
             if state.ncb_protected:
                 notes.insert(0, t("protected", lang, ncb=state.ncb))
-            st.caption(" ".join(notes))
+            label, url = cite("ncb", "ncb", rules, lang)
+            st.caption(f"{' '.join(notes)} [{label}]({url})")
 elif state.view == WHO:
     bill_place.markdown(t("empty_sub", lang))
