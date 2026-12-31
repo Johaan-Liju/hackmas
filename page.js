@@ -165,11 +165,17 @@
 
   // Streamlit answers the browser's Back and Forward with the query string it last set, not the address bar's. So the step's
   // own button is pressed, and the address it then asks for, which is already there, must not become a new history entry.
-  const stepOf = (url) => new URL(url, location.href).searchParams.get("step") ?? "photo";
-  const push = history.pushState.bind(history);
-  const replace = history.replaceState.bind(history);
-  history.pushState = (data, title, url) => (stepOf(url) === stepOf(location.href) ? replace : push)(data, title, url);
-  window.addEventListener("popstate", () => document.querySelector(`.st-key-nav_${CSS.escape(stepOf(location.href))} button`)?.click());
+  // Community Cloud frames the app, and its outer page pushes each query string again. So the outer page keeps the entries.
+  const host = (() => {
+    try { return window.parent.location.origin === location.origin ? window.parent : window; } catch { return window; }
+  })();
+  const stepOf = (url) => new URL(url, host.location.href).searchParams.get("step") ?? "photo";
+  if (host !== window) history.pushState = history.replaceState.bind(history);
+  const entries = host.history;
+  entries.ccPush ??= entries.pushState; // a reloaded frame must wrap the original, not a dead frame's wrapper
+  entries.pushState = (data, title, url = host.location.href) =>
+    (stepOf(url) === stepOf(host.location.href) ? entries.replaceState : entries.ccPush).call(entries, data, title, url);
+  host.addEventListener("popstate", () => document.querySelector(`.st-key-nav_${CSS.escape(stepOf(host.location.href))} button`)?.click());
 
   // Streamlit cancels the wheel over a number field, so that scrolling cannot change the value. The page must still move.
   document.addEventListener("wheel", (event) => {

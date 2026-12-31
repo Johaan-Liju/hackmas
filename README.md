@@ -2,6 +2,8 @@
 
 **Start with a photo of the damaged car. ClaimCheck marks the damaged parts, you confirm them, and it works out what the insurer pays, what you pay, and whether claiming is worth it.**
 
+**Try it online: [claimcheckforhackmas.streamlit.app](https://claimcheckforhackmas.streamlit.app/).** No account needed. If it is asleep, press the button to wake it and wait about a minute.
+
 ![Step 1. A photo of a crashed car with boxes around the bonnet and the bumper, and buttons to add or remove parts.](docs/photo.jpg)
 
 ![Step 3. The answer. The car is painted blue for the insurer's share and amber for the owner's.](docs/claim.jpg)

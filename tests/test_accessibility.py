@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from strings import PART_NAMES, TEXTS
-from tests.browser import ROOT, Browser, find_browser
+from tests.browser import ROOT, Browser, _wait_for, find_browser
 
 log = logging.getLogger(__name__)
 STEPS = ("photo", "details", "answer", "choice")
@@ -86,6 +86,22 @@ MOVING = """const seconds = list => Math.max(...list.split(',').map(parseFloat))
 
 TEXTURED = """return [...document.querySelectorAll('*')].filter(e => getComputedStyle(e).backgroundImage.includes('static/'))
     .map(e => `${e.tagName.toLowerCase()}.${e.getAttribute('class')}`)"""
+# What Community Cloud's page does: the app in a frame that fills it, and a history entry for each query string the app sends.
+HOST = """addEventListener('message', event => {
+        if (event.data.type === 'SET_QUERY_PARAM') history.pushState({}, '', '/' + event.data.queryParams); });
+    const frame = document.createElement('iframe');
+    frame.src = '/';
+    frame.style.cssText = 'border: 0; width: 100vw; height: 100vh';
+    document.body.style.margin = 0;
+    document.body.replaceChildren(frame);"""
+# Polls until the step in %s is both shown and in the address, then waits for anything that would move it on again.
+FRAMED = """const app = () => document.querySelector('iframe').contentDocument;
+    const sleep = ms => new Promise(done => setTimeout(done, ms));
+    const now = () => [app().querySelector('#cc-page')?.dataset.step, new URLSearchParams(location.search).get('step') || 'photo'];
+    const there = () => now().every(step => step === '%s') && app().querySelector('[data-testid=stApp]').dataset.testScriptState === 'notRunning';
+    for (let i = 0; i < 100 && !there(); i++) await sleep(100);
+    await sleep(1000);
+    return [...now(), history.length];"""
 
 
 def word(key, lang="en"):
@@ -337,6 +353,25 @@ class Keyboard(unittest.TestCase):
         main.js("history.back()")
         main.settle()
         self.on_step("choice")
+
+    def test_back_and_forward_are_one_step_each_inside_a_frame_like_community_cloud(self):
+        main.send("Page.navigate", url=main.url + "_stcore/health")  # a plain page from the app's origin, to be the outer one
+        _wait_for(lambda: main.js("return document.body?.innerText.trim() === 'ok'"), "The plain page")
+        main.send("Page.resetNavigationHistory")  # history.length stops counting at 50
+        main.js(HOST)
+        start = self.framed("photo")
+        for button, step, entries in (("work_out", "answer", 1), ("to_choice", "choice", 2)):
+            main.js(f"document.querySelector('iframe').contentDocument.querySelector('.st-key-{button} button').click()")
+            self.assertEqual(self.framed(step), start + entries, f"history entries after moving to {step}")
+        for move, step in (("back", "answer"), ("back", "photo"), ("forward", "answer")):
+            main.js(f"history.{move}()")
+            self.assertEqual(self.framed(step), start + 2, f"history entries after {move} to {step}")
+
+    def framed(self, step):
+        """Waits for the framed app and the outer address to both show this step, and stay there. Gives history.length."""
+        shown, address, length = main.js(FRAMED % step)
+        self.assertEqual((shown, address), (step, step), "(step shown in the frame, step in the outer address)")
+        return length
 
     def test_zero_dep_toggle_keeps_its_place_and_says_the_new_totals(self):
         totals = "return [...document.querySelectorAll('table tfoot td')].map(c => c.innerText.trim())"
